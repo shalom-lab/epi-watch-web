@@ -2,7 +2,7 @@
 
 流行病学 / 传染病建模文献嗅探的 **GitHub Pages 前端**（公开仓）。
 
-数据在私有仓 [`shalom-lab/epi-watch`](https://github.com/shalom-lab/epi-watch)。本站采用 **BYOK**：在浏览器 localStorage 写入 `gh-repo`、`gh-token` 后，用你的密钥拉取 `data/articles.json`。未配置则不展示列表。
+数据在私有仓 [`shalom-lab/epi-watch`](https://github.com/shalom-lab/epi-watch)。本站采用 **BYOK**：在浏览器 localStorage 写入 `gh-repo-epi-watch`、`gh-token-epi-watch` 后，用你的密钥拉取 `data/articles.json`。未配置则不展示列表。
 
 ## 使用
 

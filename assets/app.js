@@ -1,5 +1,8 @@
-const LS_REPO = "gh-repo";
-const LS_TOKEN = "gh-token";
+const LS_REPO = "gh-repo-epi-watch";
+const LS_TOKEN = "gh-token-epi-watch";
+const LS_REPO_LEGACY = "gh-repo";
+const LS_TOKEN_LEGACY = "gh-token";
+const LS_INIT = "gh-epi-watch-ls";
 const DEFAULT_REPO = "shalom-lab/epi-watch";
 const FAVORITE_PATH = "data/article_favorite.json";
 
@@ -78,18 +81,25 @@ const state = {
 };
 
 function readCreds() {
-  return {
-    repo: (localStorage.getItem(LS_REPO) || "").trim(),
-    token: (localStorage.getItem(LS_TOKEN) || "").trim(),
-  };
+  let repo = (localStorage.getItem(LS_REPO) || "").trim();
+  let token = (localStorage.getItem(LS_TOKEN) || "").trim();
+  // One-time copy from generic keys; do not overwrite other apps on this origin.
+  if (!repo && !token && !localStorage.getItem(LS_INIT)) {
+    repo = (localStorage.getItem(LS_REPO_LEGACY) || "").trim();
+    token = (localStorage.getItem(LS_TOKEN_LEGACY) || "").trim();
+    if (repo || token) saveCreds(repo, token);
+  }
+  return { repo, token };
 }
 function saveCreds(repo, token) {
   localStorage.setItem(LS_REPO, repo.trim());
   localStorage.setItem(LS_TOKEN, token.trim());
+  localStorage.setItem(LS_INIT, "1");
 }
 function clearCreds() {
   localStorage.removeItem(LS_REPO);
   localStorage.removeItem(LS_TOKEN);
+  localStorage.setItem(LS_INIT, "1");
 }
 function hasCreds() {
   const { repo, token } = readCreds();
@@ -1054,7 +1064,7 @@ function init() {
     const repo = el("setup-repo").value.trim() || DEFAULT_REPO;
     const token = el("setup-token").value.trim();
     if (!token) {
-      setStatus("请填写 gh-token");
+      setStatus("请填写 gh-token-epi-watch");
       return;
     }
     saveCreds(repo, token);
@@ -1088,7 +1098,7 @@ function init() {
       const repo = el("set-repo").value.trim() || DEFAULT_REPO;
       const token = el("set-token").value.trim();
       if (!repo || !token) {
-        setStatus("设置里 gh-repo 与 gh-token 都需要填写");
+        setStatus("设置里 gh-repo-epi-watch 与 gh-token-epi-watch 都需要填写");
         dialog.close();
         showGate(true);
         return;

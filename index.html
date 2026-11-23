@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Epi 期刊嗅探</title>
   <meta name="description" content="流行病学 / 传染病建模文献嗅探 · BYOK" />
-  <link rel="stylesheet" href="assets/styles.css?v=45" />
+  <link rel="stylesheet" href="assets/styles.css?v=46" />
   <link rel="icon" href="assets/favicon.svg?v=35" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=35" />
 </head>
@@ -32,10 +32,10 @@
       <h2>连接数据源</h2>
       <p class="muted">本站只托管前端。文章来自私有仓，需你自备 GitHub token（写入本机 localStorage，不上传本仓库）。</p>
       <form id="setup-form" class="form">
-        <label>仓库 <span class="req">gh-repo</span>
+        <label>仓库 <span class="req">gh-repo-epi-watch</span>
           <input id="setup-repo" name="repo" type="text" placeholder="shalom-lab/epi-watch" autocomplete="off" />
         </label>
-        <label>Token <span class="req">gh-token</span>
+        <label>Token <span class="req">gh-token-epi-watch</span>
           <div class="pw-row">
             <input id="setup-token" name="token" type="password" placeholder="ghp_… 需能读私有仓" autocomplete="off" />
             <button type="button" class="btn ghost mini" id="toggle-setup-token">显示</button>
@@ -110,10 +110,10 @@
     <dialog id="settings-dialog">
       <form method="dialog" id="settings-form" class="form dialog-form">
         <h2>设置</h2>
-        <label>仓库 <span class="req">gh-repo</span>
+        <label>仓库 <span class="req">gh-repo-epi-watch</span>
           <input id="set-repo" type="text" autocomplete="off" />
         </label>
-        <label>Token <span class="req">gh-token</span>
+        <label>Token <span class="req">gh-token-epi-watch</span>
           <div class="pw-row">
             <input id="set-token" type="password" autocomplete="off" />
             <button type="button" class="btn ghost mini" id="toggle-set-token">显示</button>
@@ -136,6 +136,6 @@
     </footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="assets/app.js?v=45" type="module"></script>
+  <script src="assets/app.js?v=46" type="module"></script>
 </body>
 </html>
