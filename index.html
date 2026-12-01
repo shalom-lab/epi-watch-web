@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Epi 期刊嗅探</title>
   <meta name="description" content="流行病学 / 传染病建模文献嗅探 · BYOK" />
-  <link rel="stylesheet" href="assets/styles.css?v=47" />
+  <link rel="stylesheet" href="assets/styles.css?v=48" />
   <link rel="icon" href="assets/favicon.svg?v=35" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=35" />
 </head>
@@ -98,6 +98,19 @@
               <span>仅精选</span>
             </label>
             <span id="count" class="count"></span>
+            <span class="ingest-legend" title="卡片底色按周日/周三入库批次，越近略深">
+              <span class="ingest-legend-label">入库</span>
+              <span class="ingest-swatches" aria-hidden="true">
+                <span class="ingest-swatch ingest-b0"></span>
+                <span class="ingest-swatch ingest-b1"></span>
+                <span class="ingest-swatch ingest-b2"></span>
+                <span class="ingest-swatch ingest-b3"></span>
+                <span class="ingest-swatch ingest-b4"></span>
+                <span class="ingest-swatch ingest-b5"></span>
+                <span class="ingest-swatch ingest-older"></span>
+              </span>
+              <span class="ingest-legend-ends"><span>近</span><span>早</span></span>
+            </span>
           </div>
           <div id="tag-bar" class="tag-bar" aria-label="按标签筛选"></div>
         </section>
@@ -136,6 +149,6 @@
     </footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="assets/app.js?v=47" type="module"></script>
+  <script src="assets/app.js?v=48" type="module"></script>
 </body>
 </html>

@@ -75,6 +75,7 @@ const state = {
   onlyStarred: false,
   loaded: false,
   collapsed: new Set(),
+  newestIngestBatch: null, // YYYY-MM-DD of latest Sun/Wed ingest batch in the data
 };
 
 function readCreds() {
@@ -290,6 +291,84 @@ function formatUpdatedAt(iso) {
   }).formatToParts(d);
   const get = (t) => parts.find((p) => p.type === t)?.value || "";
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+}
+
+const INGEST_STEPS = 6; // last ~3 weeks of Sun/Wed sniffs; older share the palest fill
+const WD_SUN0 = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+function shanghaiDateParts(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "short",
+  }).formatToParts(d);
+  const get = (type) => parts.find((p) => p.type === type)?.value;
+  const year = Number(get("year"));
+  const month = Number(get("month"));
+  const day = Number(get("day"));
+  const wd = get("weekday");
+  if (!year || !month || !day || WD_SUN0[wd] == null) return null;
+  return { year, month, day, dow: WD_SUN0[wd] };
+}
+
+function ymdFromUtcDate(ms) {
+  const dt = new Date(ms);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Snap an ingest timestamp to the Sun or Wed sniff day (UTC+8 calendar). */
+function sniffBatchDate(iso) {
+  const p = shanghaiDateParts(iso);
+  if (!p) return null;
+  let back = 0;
+  if (p.dow === 0 || p.dow === 3) back = 0;
+  else if (p.dow < 3) back = p.dow; // Mon/Tue → previous Sun
+  else back = p.dow - 3; // Thu/Fri/Sat → previous Wed
+  return ymdFromUtcDate(Date.UTC(p.year, p.month - 1, p.day) - back * 86400000);
+}
+
+function prevSniffDate(ymd) {
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const ms = Date.UTC(y, m - 1, d);
+  const dow = new Date(ms).getUTCDay(); // 0 Sun, 3 Wed
+  const back = dow === 0 ? 4 : 3;
+  return ymdFromUtcDate(ms - back * 86400000);
+}
+
+function newestIngestBatch(articles) {
+  let best = null;
+  for (const a of articles || []) {
+    const batch = a?.ingestedAt ? sniffBatchDate(a.ingestedAt) : null;
+    if (batch && (!best || batch > best)) best = batch;
+  }
+  return best;
+}
+
+/** 0 = newest batch … INGEST_STEPS-1; INGEST_STEPS = older or missing. */
+function ingestStep(iso, newestBatch) {
+  if (!iso || !newestBatch) return INGEST_STEPS;
+  const batch = sniffBatchDate(iso);
+  if (!batch) return INGEST_STEPS;
+  let cur = newestBatch;
+  for (let i = 0; i < INGEST_STEPS; i++) {
+    if (batch === cur) return i;
+    cur = prevSniffDate(cur);
+    if (!cur) break;
+  }
+  return INGEST_STEPS;
+}
+
+function ingestBatchClass(iso, newestBatch) {
+  const step = ingestStep(iso, newestBatch);
+  return step >= INGEST_STEPS ? "ingest-older" : `ingest-b${step}`;
 }
 
 function setDataUpdated(iso) {
@@ -803,8 +882,9 @@ function cardHtml(a) {
     .join("");
 
   const starred = state.starred.has(String(a.id));
+  const ingestClass = ingestBatchClass(a.ingestedAt, state.newestIngestBatch);
   return `
-  <article class="card${starred ? " starred" : ""}" data-id="${esc(a.id)}">
+  <article class="card ${ingestClass}${starred ? " starred" : ""}" data-id="${esc(a.id)}">
     <h3><a href="${esc(a.url || (a.doi ? "https://doi.org/" + a.doi : "#"))}" target="_blank" rel="noopener">${esc(a.title || "(无标题)")}</a></h3>
     <div class="meta">
       <span>${esc(a.journalName || a.journalId || "")}</span>
@@ -1003,6 +1083,7 @@ async function loadArticles() {
   }
   const data = await fetchRepoFile("data/articles.json");
   state.articles = (Array.isArray(data.articles) ? data.articles : []).map(normalizeArticle);
+  state.newestIngestBatch = newestIngestBatch(state.articles);
   const prev = new Set(state.selectedJournals);
   const first = !state.loaded;
   state.journals = buildJournalIndex(state.articles);
@@ -1109,6 +1190,7 @@ function init() {
     e.preventDefault();
     clearCreds();
     state.articles = [];
+    state.newestIngestBatch = null;
     state.loaded = false;
     setDataUpdated("");
     el("settings-dialog").close();
