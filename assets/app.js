@@ -76,6 +76,7 @@ const state = {
   loaded: false,
   collapsed: new Set(),
   newestIngestBatch: null, // YYYY-MM-DD of latest Sun/Wed ingest batch in the data
+  selectedIngestSteps: new Set(), // empty = no ingest filter; 0..5 recent, INGEST_STEPS = older
 };
 
 function readCreds() {
@@ -369,6 +370,35 @@ function ingestStep(iso, newestBatch) {
 function ingestBatchClass(iso, newestBatch) {
   const step = ingestStep(iso, newestBatch);
   return step >= INGEST_STEPS ? "ingest-older" : `ingest-b${step}`;
+}
+
+function ingestBatchDateForStep(step, newestBatch = state.newestIngestBatch) {
+  if (step >= INGEST_STEPS || !newestBatch) return null;
+  let cur = newestBatch;
+  for (let i = 0; i < step; i++) {
+    cur = prevSniffDate(cur);
+    if (!cur) return null;
+  }
+  return cur;
+}
+
+function sniffWeekdayLabel(ymd) {
+  if (!ymd) return "";
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (dow === 0) return "周日";
+  if (dow === 3) return "周三";
+  return "";
+}
+
+function ingestStepLabel(step, newestBatch = state.newestIngestBatch) {
+  if (step >= INGEST_STEPS) return "更早或无入库时间";
+  const ymd = ingestBatchDateForStep(step, newestBatch);
+  const wd = sniffWeekdayLabel(ymd);
+  const when = ymd ? (wd ? `${ymd}（${wd}）` : ymd) : "";
+  if (step === 0) return when ? `最近一批 · ${when}` : "最近一批";
+  return when || `往前第 ${step + 1} 批`;
 }
 
 function setDataUpdated(iso) {
@@ -751,15 +781,22 @@ function matchTags(a, tags = state.selectedTags) {
   return (a.tags || []).some((t) => tags.has(t));
 }
 
-/** @param {{ journals?: boolean, tags?: boolean, sort?: boolean }} opts */
+function matchIngest(a, steps = state.selectedIngestSteps) {
+  if (!steps || !steps.size) return true;
+  return steps.has(ingestStep(a.ingestedAt, state.newestIngestBatch));
+}
+
+/** @param {{ journals?: boolean, tags?: boolean, ingest?: boolean, sort?: boolean }} opts */
 function filterArticles(opts = {}) {
   const applyJournals = opts.journals !== false;
   const applyTags = opts.tags !== false;
+  const applyIngest = opts.ingest !== false;
   const doSort = opts.sort !== false;
   const ctrl = readFilterControls();
   let list = state.articles.filter((a) => matchScoreDateQuery(a, ctrl));
   if (applyJournals) list = list.filter((a) => matchJournals(a));
   if (applyTags) list = list.filter((a) => matchTags(a));
+  if (applyIngest) list = list.filter((a) => matchIngest(a));
   if (state.onlyStarred) list = list.filter((a) => state.starred.has(String(a.id)));
   if (!doSort) return list;
   return list.sort((a, b) => {
@@ -774,8 +811,8 @@ function filteredArticles() {
 }
 
 function journalCountsForFacets() {
-  // Score/date/search/tags applied; journal checkbox ignored (facet counts).
-  const list = filterArticles({ journals: false, tags: true, sort: false });
+  // Score/date/search/tags/ingest applied; journal checkbox ignored (facet counts).
+  const list = filterArticles({ journals: false, tags: true, ingest: true, sort: false });
   const counts = new Map();
   for (const a of list) {
     const id = a.journalId || "unknown";
@@ -785,13 +822,46 @@ function journalCountsForFacets() {
 }
 
 function tagCountsForFacets() {
-  // Score/date/search/journals applied; tag selection ignored (facet counts).
-  const list = filterArticles({ journals: true, tags: false, sort: false });
+  // Score/date/search/journals/ingest applied; tag selection ignored (facet counts).
+  const list = filterArticles({ journals: true, tags: false, ingest: true, sort: false });
   const counts = new Map();
   for (const a of list) {
     for (const t of a.tags || []) counts.set(t, (counts.get(t) || 0) + 1);
   }
   return counts;
+}
+
+function ingestCountsForFacets() {
+  // Other filters applied; ingest selection ignored (facet counts on swatches).
+  const list = filterArticles({ ingest: false, sort: false });
+  const counts = new Map();
+  for (const a of list) {
+    const step = ingestStep(a.ingestedAt, state.newestIngestBatch);
+    counts.set(step, (counts.get(step) || 0) + 1);
+  }
+  return counts;
+}
+
+function syncIngestLegend(counts = ingestCountsForFacets()) {
+  const legend = el("ingest-legend");
+  const clear = el("ingest-clear");
+  const on = state.selectedIngestSteps.size > 0;
+  if (legend) legend.classList.toggle("has-filter", on);
+  if (clear) {
+    clear.title = on
+      ? "清除入库批次筛选"
+      : "卡片底色按周日/周三入库批次，越近略深。点击色块筛选，可多选；空选即全部。";
+  }
+  for (const btn of el("ingest-swatches")?.querySelectorAll("[data-ingest-step]") || []) {
+    const step = Number(btn.dataset.ingestStep);
+    const selected = state.selectedIngestSteps.has(step);
+    const n = counts.get(step) || 0;
+    const label = ingestStepLabel(step);
+    btn.setAttribute("aria-pressed", selected ? "true" : "false");
+    btn.setAttribute("aria-label", `${label}，${n} 篇`);
+    btn.title = `${label} · ${n} 篇`;
+    btn.classList.toggle("is-empty", n === 0);
+  }
 }
 
 function refreshFacetCounts() {
@@ -822,6 +892,7 @@ function refreshFacetCounts() {
     btn.textContent = `${meta.label} ${n}`;
     btn.hidden = n === 0 && !state.selectedTags.has(id);
   }
+  syncIngestLegend();
 }
 
 function pill(tag) {
@@ -928,7 +999,7 @@ function renderList() {
   refreshFacetCounts();
   const list = filteredArticles();
   // Denominator: same filters except tags (so journal-only view matches sidebar).
-  const scoped = filterArticles({ journals: true, tags: false, sort: false });
+  const scoped = filterArticles({ journals: true, tags: false, ingest: true, sort: false });
   el("count").textContent = `${list.length} / ${scoped.length}`;
   const root = el("list");
   if (!list.length) {
@@ -1191,6 +1262,7 @@ function init() {
     clearCreds();
     state.articles = [];
     state.newestIngestBatch = null;
+    state.selectedIngestSteps.clear();
     state.loaded = false;
     setDataUpdated("");
     el("settings-dialog").close();
@@ -1213,7 +1285,20 @@ function init() {
     });
   }
 
-
+  el("ingest-swatches")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ingest-step]");
+    if (!btn) return;
+    const step = Number(btn.dataset.ingestStep);
+    if (Number.isNaN(step)) return;
+    if (state.selectedIngestSteps.has(step)) state.selectedIngestSteps.delete(step);
+    else state.selectedIngestSteps.add(step);
+    renderList();
+  });
+  el("ingest-clear")?.addEventListener("click", () => {
+    if (!state.selectedIngestSteps.size) return;
+    state.selectedIngestSteps.clear();
+    renderList();
+  });
 
   const presets = el("date-presets");
   if (presets) {
