@@ -429,34 +429,43 @@ a:hover { text-decoration: underline; }
   white-space: nowrap;
 }
 .ingest-legend-label {
+  line-height: inherit;
+  text-align: left;
+  align-self: flex-start;
+}
+.ingest-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.ingest-clear {
   border: 0;
   padding: 0;
   margin: 0;
   background: none;
   font: inherit;
-  color: inherit;
-  line-height: inherit;
-  text-align: left;
+  font-size: 12px;
+  line-height: 1;
+  color: #cbd5e1;
   cursor: default;
-  align-self: flex-start;
+  white-space: nowrap;
 }
-.ingest-legend.has-filter .ingest-legend-label {
-  color: #57534e;
+.ingest-clear:disabled {
+  color: #cbd5e1;
+  cursor: default;
+}
+.ingest-clear:not(:disabled) {
+  color: #64748b;
   cursor: pointer;
 }
-.ingest-legend.has-filter .ingest-legend-label:hover {
+.ingest-clear:not(:disabled):hover {
   color: var(--ink);
 }
-.ingest-legend-label:focus { outline: none; }
-.ingest-legend-label:focus-visible {
+.ingest-clear:focus { outline: none; }
+.ingest-clear:focus-visible {
   border-radius: 4px;
   box-shadow: 0 0 0 2px var(--accent-soft);
-}
-.ingest-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
 }
 .ingest-swatches {
   display: inline-flex;

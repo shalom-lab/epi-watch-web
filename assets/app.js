@@ -848,6 +848,7 @@ function syncIngestLegend(counts = ingestCountsForFacets()) {
   const on = state.selectedIngestSteps.size > 0;
   if (legend) legend.classList.toggle("has-filter", on);
   if (clear) {
+    clear.disabled = !on;
     clear.title = on
       ? "清除入库批次筛选"
       : "卡片底色按周日/周三入库批次，越近略深。点击色块筛选，可多选；空选即全部。";
