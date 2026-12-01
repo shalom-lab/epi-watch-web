@@ -458,12 +458,6 @@ a:hover { text-decoration: underline; }
   gap: 6px;
   min-height: 32px;
 }
-.ingest-end {
-  color: #94a3b8;
-  font-size: 11px;
-  line-height: 1;
-  flex: none;
-}
 .ingest-swatches {
   display: inline-flex;
   align-items: center;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Epi 期刊嗅探</title>
   <meta name="description" content="流行病学 / 传染病建模文献嗅探 · BYOK" />
-  <link rel="stylesheet" href="assets/styles.css?v=50" />
+  <link rel="stylesheet" href="assets/styles.css?v=51" />
   <link rel="icon" href="assets/favicon.svg?v=35" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=35" />
 </head>
@@ -96,8 +96,7 @@
             <div class="ingest-legend inline" id="ingest-legend">
               <button type="button" class="ingest-legend-label" id="ingest-clear" title="卡片底色按周日/周三入库批次，越近略深。点击色块筛选，可多选；空选即全部。">入库</button>
               <div class="ingest-controls">
-                <span class="ingest-end" aria-hidden="true">近</span>
-                <span class="ingest-swatches" id="ingest-swatches" role="group" aria-label="按入库批次筛选">
+                <span class="ingest-swatches" id="ingest-swatches" role="group" aria-label="按入库批次筛选，左侧更新、右侧更早">
                   <button type="button" class="ingest-swatch ingest-b0" data-ingest-step="0" aria-pressed="false" aria-label="最近一批"></button>
                   <button type="button" class="ingest-swatch ingest-b1" data-ingest-step="1" aria-pressed="false" aria-label="上一批"></button>
                   <button type="button" class="ingest-swatch ingest-b2" data-ingest-step="2" aria-pressed="false" aria-label="往前第 3 批"></button>
@@ -106,7 +105,6 @@
                   <button type="button" class="ingest-swatch ingest-b5" data-ingest-step="5" aria-pressed="false" aria-label="往前第 6 批"></button>
                   <button type="button" class="ingest-swatch ingest-older" data-ingest-step="6" aria-pressed="false" aria-label="更早或无入库时间"></button>
                 </span>
-                <span class="ingest-end" aria-hidden="true">早</span>
               </div>
             </div>
             <div class="filter-trail">
@@ -154,6 +152,6 @@
     </footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="assets/app.js?v=50" type="module"></script>
+  <script src="assets/app.js?v=51" type="module"></script>
 </body>
 </html>
