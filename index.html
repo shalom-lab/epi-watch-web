@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Epi 期刊嗅探</title>
   <meta name="description" content="流行病学 / 传染病建模文献嗅探 · BYOK" />
-  <link rel="stylesheet" href="assets/styles.css?v=49" />
+  <link rel="stylesheet" href="assets/styles.css?v=50" />
   <link rel="icon" href="assets/favicon.svg?v=35" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=35" />
 </head>
@@ -76,7 +76,7 @@
                 <option value="0">全部</option>
               </select>
             </label>
-            <div class="date-filter inline grow">
+            <div class="date-filter inline">
               <span>发表日期</span>
               <div class="date-controls">
                 <div class="date-presets" id="date-presets" role="group" aria-label="日期快捷">
@@ -93,24 +93,29 @@
                 </div>
               </div>
             </div>
-            <label class="star-filter" title="只看仓库精选（data/article_favorite.json）">
-              <input type="checkbox" id="filter-starred" />
-              <span>仅精选</span>
-            </label>
-            <span id="count" class="count"></span>
-            <span class="ingest-legend" id="ingest-legend">
+            <div class="ingest-legend inline" id="ingest-legend">
               <button type="button" class="ingest-legend-label" id="ingest-clear" title="卡片底色按周日/周三入库批次，越近略深。点击色块筛选，可多选；空选即全部。">入库</button>
-              <span class="ingest-swatches" id="ingest-swatches" role="group" aria-label="按入库批次筛选">
-                <button type="button" class="ingest-swatch ingest-b0" data-ingest-step="0" aria-pressed="false" aria-label="最近一批"></button>
-                <button type="button" class="ingest-swatch ingest-b1" data-ingest-step="1" aria-pressed="false" aria-label="上一批"></button>
-                <button type="button" class="ingest-swatch ingest-b2" data-ingest-step="2" aria-pressed="false" aria-label="往前第 3 批"></button>
-                <button type="button" class="ingest-swatch ingest-b3" data-ingest-step="3" aria-pressed="false" aria-label="往前第 4 批"></button>
-                <button type="button" class="ingest-swatch ingest-b4" data-ingest-step="4" aria-pressed="false" aria-label="往前第 5 批"></button>
-                <button type="button" class="ingest-swatch ingest-b5" data-ingest-step="5" aria-pressed="false" aria-label="往前第 6 批"></button>
-                <button type="button" class="ingest-swatch ingest-older" data-ingest-step="6" aria-pressed="false" aria-label="更早或无入库时间"></button>
-              </span>
-              <span class="ingest-legend-ends" aria-hidden="true"><span>近</span><span>早</span></span>
-            </span>
+              <div class="ingest-controls">
+                <span class="ingest-end" aria-hidden="true">近</span>
+                <span class="ingest-swatches" id="ingest-swatches" role="group" aria-label="按入库批次筛选">
+                  <button type="button" class="ingest-swatch ingest-b0" data-ingest-step="0" aria-pressed="false" aria-label="最近一批"></button>
+                  <button type="button" class="ingest-swatch ingest-b1" data-ingest-step="1" aria-pressed="false" aria-label="上一批"></button>
+                  <button type="button" class="ingest-swatch ingest-b2" data-ingest-step="2" aria-pressed="false" aria-label="往前第 3 批"></button>
+                  <button type="button" class="ingest-swatch ingest-b3" data-ingest-step="3" aria-pressed="false" aria-label="往前第 4 批"></button>
+                  <button type="button" class="ingest-swatch ingest-b4" data-ingest-step="4" aria-pressed="false" aria-label="往前第 5 批"></button>
+                  <button type="button" class="ingest-swatch ingest-b5" data-ingest-step="5" aria-pressed="false" aria-label="往前第 6 批"></button>
+                  <button type="button" class="ingest-swatch ingest-older" data-ingest-step="6" aria-pressed="false" aria-label="更早或无入库时间"></button>
+                </span>
+                <span class="ingest-end" aria-hidden="true">早</span>
+              </div>
+            </div>
+            <div class="filter-trail">
+              <label class="star-filter" title="只看仓库精选（data/article_favorite.json）">
+                <input type="checkbox" id="filter-starred" />
+                <span>仅精选</span>
+              </label>
+              <span id="count" class="count"></span>
+            </div>
           </div>
           <div id="tag-bar" class="tag-bar" aria-label="按标签筛选"></div>
         </section>
@@ -149,6 +154,6 @@
     </footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="assets/app.js?v=49" type="module"></script>
+  <script src="assets/app.js?v=50" type="module"></script>
 </body>
 </html>
